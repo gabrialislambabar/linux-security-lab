@@ -1,0 +1,6 @@
+reports/
+*.log
+*.tmp
+.build/
+external/*/
+!external/README.md

@@ -1,0 +1,14 @@
+FROM docker.io/library/archlinux:latest
+
+# Everything here is installed inside the disposable image, never on the host.
+RUN pacman -Syu --noconfirm --needed \
+      sudo acl libcap procps-ng util-linux iproute2 findutils gawk openssh \
+      coreutils bash python \
+ && useradd -m -s /bin/bash auditor \
+ && printf 'auditor ALL=(ALL) NOPASSWD:ALL\n' > /etc/sudoers.d/90-auditor \
+ && chmod 0440 /etc/sudoers.d/90-auditor \
+ && visudo -cf /etc/sudoers.d/90-auditor \
+ && pacman -Scc --noconfirm
+
+WORKDIR /lab
+CMD ["sleep", "infinity"]
