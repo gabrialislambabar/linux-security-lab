@@ -12,8 +12,8 @@ Do not round, reformat, or convert units.
 | 4 | Logical CPUs | `nproc` | 8 |
 | 5 | MemTotal (kernel-reported) | `grep MemTotal /proc/meminfo` | MemTotal:       16098200 kB |
 | 6 | Online memory (firmware view) | `lsmem --summary` | Memory block size: 128M, Total online memory: 15.9G ,Total offline memory: 0B, Memmap on memory parameter: no |
-| 7 | CPU max MHz (hardware/firmware) | `lscpu`, line `CPU max MHz:` | CPU max MHz:             4200.0000 |
-| 8 | CPU current MHz (kernel-computed) | `grep -m1 'cpu MHz' /proc/cpuinfo` | cpu MHz		: 3430.761 |
+| 7 | CPU max MHz (hardware/firmware) | `lscpu`, line `CPU max MHz:` | CPU max MHz:             4200.0000, CPU max MHz:             4200.0000 |
+| 8 | CPU current MHz (kernel-computed) | `grep -m1 'cpu MHz' /proc/cpuinfo` | cpu MHz		: 3430.761, cpu MHz		: 708.917, cpu MHz		: 800.030 |
 
 Rows 7 and 8 are a pair: the same CPU frequency, one value from the hardware and one
 computed by the kernel. Put both numbers next to each other and write one sentence
