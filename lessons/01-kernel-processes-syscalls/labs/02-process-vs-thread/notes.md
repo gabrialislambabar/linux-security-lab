@@ -14,3 +14,31 @@ Write your answers in `notes.md` before running anything:
 4. What will `pstree -p <pid>` draw for a multi-threaded process: extra child processes, or
    something in braces?
    A tree should draw out all the pid'. -p is going to makeit look prettty. And all the pid's will be written in rows. And for a multi thread process, the child are going to be mentioned in the rows too.
+
+
+### 2 Start the bash thread process
+~ ❯ bash /tmp/linux-security-lab/01-02-process-vs-thread/start.sh
+started pid 226359
+
+~ ❯ bash /tmp/linux-security-lab/01-02-process-vs-thread/start.sh
+started pid 226442
+
+### 3. Remember the PID in a shell variable
+
+No output was provided, thus, PID is now $P. I did omarchy's btop but i couldn't a changelike the pid's have changed. I don't know how is that going to affect PID's.
+
+
+Even when i tried to verify, i don't see any changes. 
+""""""""
+…/labs/02-process-vs-thread main ❯ bash /tmp/linux-security-lab/01-02-process-vs-thread/start.sh
+started pid 242205
+
+…/labs/02-process-vs-thread main ❯ P=$(cat /tmp/linux-security-lab/01-02-process-vs-thread/threads.pid)
+
+…/labs/02-process-vs-thread main ❯ echo "$P"
+242205
+
+…/labs/02-process-vs-thread main ❯
+""""""""
+
+### 4. Threads share one PID
