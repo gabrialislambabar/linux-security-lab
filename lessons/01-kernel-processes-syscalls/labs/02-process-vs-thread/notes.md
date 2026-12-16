@@ -42,3 +42,13 @@ started pid 242205
 """"""""
 
 ### 4. Threads share one PID
+
+…/labs/02-process-vs-thread main ❯ ps -Lf -p "$P"
+UID          PID    PPID     LWP  C NLWP STIME TTY          TIME CMD
+gabrial   242205    1113  242205  0    5 06:20 pts/2    00:00:00 python3 threads.py
+gabrial   242205    1113  242207  0    5 06:20 pts/2    00:00:00 python3 threads.py
+gabrial   242205    1113  242208  0    5 06:20 pts/2    00:00:00 python3 threads.py
+gabrial   242205    1113  242209  0    5 06:20 pts/2    00:00:00 python3 threads.py
+gabrial   242205    1113  242210  0    5 06:20 pts/2    00:00:00 python3 threads.py
+
+
