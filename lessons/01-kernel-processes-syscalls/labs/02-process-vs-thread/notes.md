@@ -45,10 +45,71 @@ started pid 242205
 
 …/labs/02-process-vs-thread main ❯ ps -Lf -p "$P"
 UID          PID    PPID     LWP  C NLWP STIME TTY          TIME CMD
-gabrial   242205    1113  242205  0    5 06:20 pts/2    00:00:00 python3 threads.py
-gabrial   242205    1113  242207  0    5 06:20 pts/2    00:00:00 python3 threads.py
-gabrial   242205    1113  242208  0    5 06:20 pts/2    00:00:00 python3 threads.py
-gabrial   242205    1113  242209  0    5 06:20 pts/2    00:00:00 python3 threads.py
-gabrial   242205    1113  242210  0    5 06:20 pts/2    00:00:00 python3 threads.py
+gabrial   154725    1116  154725  0    5 20:42 pts/4    00:00:00 python3 threads.py
+gabrial   154725    1116  154736  0    5 20:42 pts/4    00:00:00 python3 threads.py
+gabrial   154725    1116  154737  0    5 20:42 pts/4    00:00:00 python3 threads.py
+gabrial   154725    1116  154738  0    5 20:42 pts/4    00:00:00 python3 threads.py
+gabrial   154725    1116  154739  0    5 20:42 pts/4    00:00:00 python3 threads.py
 
+### 5. The cheap summary line
+…/labs/02-process-vs-thread main ❯ ps -o pid,ppid,nlwp,comm -p "$P"
+    PID    PPID NLWP COMMAND
+ 154725    1116    5 python3
 
+### 6. The tree view
+
+…/labs/02-process-vs-thread main  ❯ pstree -p "$P"
+
+…/labs/02-process-vs-thread main  ❯ echo "P=<$P>"
+P=<154725>
+
+`This is unexpected, even though i ran the setup.sh file and i still ran the bash command to start the prgram. The pstree command is still not showing the tree. It is empty. But the echo command is showing the things. I don't know why that is but i am trying to learn the reason.`
+
+`Now I ran the commands for step 2 and 3, i ran the bash command to start and the thread so, the psid was created. Then i ran the pstree command again and the whole tree appeard.`
+
+…/labs/02-process-vs-thread main  ✗ bash /tmp/linux-security-lab/01-02-process-vs-thread/start.sh
+started pid 179098
+
+…/labs/02-process-vs-thread main  ❯ P=$(cat /tmp/linux-security-lab/01-02-process-vs-thread/threads.pid)
+
+…/labs/02-process-vs-thread main  ❯ pstree -p "$P"
+python3(179098)─┬─{python3}(179100)
+                ├─{python3}(179101)
+                ├─{python3}(179102)
+                └─{python3}(179103)
+
+### 7. The kernel's own list of tasks
+…/labs/02-process-vs-thread main  ❯ ls /proc/$P/task
+Permissions Size User    Date Modified Name
+dr-xr-xr-x     - gabrial 16 Dec 21:14   179098
+dr-xr-xr-x     - gabrial 16 Dec 21:14   179100
+dr-xr-xr-x     - gabrial 16 Dec 21:14   179101
+dr-xr-xr-x     - gabrial 16 Dec 21:14   179102
+dr-xr-xr-x     - gabrial 16 Dec 21:14   179103
+
+### 8. Same thread group, different task ids
+…/labs/02-process-vs-thread main  ❯ grep -H -E '^(Tgid|Pid):' /proc/$P/task/*/status
+/proc/179098/task/179098/status:Tgid:	179098
+/proc/179098/task/179098/status:Pid:	179098
+/proc/179098/task/179100/status:Tgid:	179098
+/proc/179098/task/179100/status:Pid:	179100
+/proc/179098/task/179101/status:Tgid:	179098
+/proc/179098/task/179101/status:Pid:	179101
+/proc/179098/task/179102/status:Tgid:	179098
+/proc/179098/task/179102/status:Pid:	179102
+/proc/179098/task/179103/status:Tgid:	179098
+/proc/179098/task/179103/status:Pid:	179103
+
+### 9. Threads share one address space
+…/labs/02-process-vs-thread main  ❯ sha256sum /proc/$P/task/*/maps
+c3d2f9b5450628452e4209a3654fe4b4fdd95ebd87b6e4cb706a8e6e80d212a4  /proc/179098/task/179098/maps
+c3d2f9b5450628452e4209a3654fe4b4fdd95ebd87b6e4cb706a8e6e80d212a4  /proc/179098/task/179100/maps
+c3d2f9b5450628452e4209a3654fe4b4fdd95ebd87b6e4cb706a8e6e80d212a4  /proc/179098/task/179101/maps
+c3d2f9b5450628452e4209a3654fe4b4fdd95ebd87b6e4cb706a8e6e80d212a4  /proc/179098/task/179102/maps
+c3d2f9b5450628452e4209a3654fe4b4fdd95ebd87b6e4cb706a8e6e80d212a4  /proc/179098/task/179103/maps
+
+### 10. Stop it
+…/labs/02-process-vs-thread main  ❯ kill "$P"
+
+…/labs/02-process-vs-thread main  ❯ ps -p "$P"
+    PID TTY          TIME CMD
