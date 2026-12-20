@@ -35,9 +35,8 @@ packages update, the kernel release version will update.
 
 ### 2. Is `MemTotal` in `/proc/meminfo` equal to the RAM you bought? If not, is it bigger or smaller, and why?
 
-MemTotal is the total usable RAM installed, so in `/proc/meminfo` it will be the same as the
-installed RAM that I have — not bigger nor smaller.
-
+MemTotal will be less then the RAM bought because it is 15.3 Gib. And the total is 15.9,
+because kernel reserves memory for itself.
 ### 3. `lscpu` prints `CPU max MHz`; `/proc/cpuinfo` prints `cpu MHz`. Which one will be the same after you run it twice, and which one will move?
 
 `lscpu` command:
