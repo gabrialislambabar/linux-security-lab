@@ -254,3 +254,21 @@ When you run lsmem, it reads the kernel's sysfs memory blocks and displays a tab
 • BLOCK: The memory block number(s)
 
 At the bottom, lsmem also prints a summary of Total online memory and Total offline memory (you can use lsmem --all to list every individual block, or lsmem --summary=only to see just the totals)
+
+## Kernel-Computation
+
+1. What is /proc/cpuinfo?
+
+/proc/cpuinfo is a virtual file generated live by the Linux kernel (just like /proc/meminfo). It lists detailed hardware information for every CPU core/thread on your system, including:
+
+• processor: The core/thread number (0, 1, 2, ...)
+• model name: The exact CPU model (e.g., Intel Core / AMD Ryzen)
+• cpu MHz: The current clock speed of that core
+• cache size: L2/L3 cache size
+• flags: CPU features supported by the hardware (such as virtualization or encryption instructions)
+──────
+2. What does -m1 do in grep -m1 'CPU MHz' /proc/cpuinfo?
+
+• -m1 (short for --max-count=1) tells grep to stop after finding 1 matching line.
+• Because /proc/cpuinfo repeats the full block of details for every CPU core, running grep without -m1 would print a CPU MHz line for every core (e.g., 8 or 16 lines).
+• Adding -m1 makes grep print only the first match and exit immediately.
