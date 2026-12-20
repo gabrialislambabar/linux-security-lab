@@ -91,11 +91,21 @@ cpu MHz changes because it is the actual recoreded clock time when the core proc
 Predict first, then check if you like — none of these change the system:
 
 - `nproc` reports the CPUs *available to your process*. What would `taskset -c 0 nproc`
+
+    nproc tel's the available processor, so, taskset -c 0 nroc gives info about the first processor. 
+
   report, and why does `nproc --all` disagree? (`taskset` is read-only here.)
+
+the nproc --all doesn't seem to disagree with anything from what i can see after running the command. But i can see that, it gives 8. But the taskset gave 1. I could guess that it gives the first core's info.
+
 - If you booted a kernel with `mem=4G` on the kernel command line, which sheet rows would
   change and which would not?
+
+  mem=4G will imit the linux kernel to use about 4GiB ram and no more ram than that. So, we will have changes in  row 5, 7, 8 while other rows would not change.
 - If you compared two machines with the same CPU but different kernels, which rows could
   differ? Which could not?
+
+  the first two rows and the rows with cpu kernel reported info would change.
 
 ---
 
