@@ -93,7 +93,7 @@ nproc --help
 
 Usage: nproc [OPTION]...
 
-Print the number of processing units available to the current process,
+Print the number of processing units `available to the current process`,
 which may be less than the number of online processors.
 If the 'OMP_NUM_THREADS' or 'OMP_THREAD_LIMIT' environment variables are set,
 then they will determine the minimum and maximum returned value respectively.
@@ -108,3 +108,44 @@ then they will determine the minimum and maximum returned value respectively.
          display this help and exit
       --version
          output version information and exit
+
+##### Further Explanation
+
+**--ignore=N**
+
+Here, N is a placeholder for a number. (integer)
+
+• Wrong: nproc --ignore= or nproc --ignore=N (causes an invalid argument error)
+• Right: nproc --ignore=2
+
+"The result is guaranteed to be at least 1":
+If your system has 4 CPUs and you run nproc --ignore=2, it prints 2. If you run nproc --ignore=10 (or --ignore=4), it won't print 0 or a negative number—it stops at 1, because at least 1 processing unit is always required.
+
+**available to the current process**
+
+Yes—current process means the nproc command itself (running inside your terminal/shell).
+
+It can be less than the total CPUs on your machine if the process is restricted, for example:
+
+• Inside a Docker container or cgroup limited to 2 cores.
+• Run with taskset (CPU affinity) to pin it to specific cores.
+• Limited by OMP_THREAD_LIMIT.
+
+**Online vs. Offline Processors**
+
+• Online processor: A CPU core that the Linux kernel is actively using and can schedule programs onto.
+• Offline processor: A CPU core that physically exists in your hardware, but has been disabled (for power saving, maintenance, or CPU hotplugging). The kernel will not run anything on it.
+
+nproc (by itself) counts only online processors available to your process. nproc --all counts all installed processors (including offline ones, and ignoring CPU quotas and OpenMP variables).
+
+**OMP_NUM_THREADS and OMP_THREAD_LIMIT**
+
+These are environment variables for OpenMP (a library used by programs to run tasks in parallel). They do not change CPU speed or hardware power—they just tell nproc (and OpenMP programs) a minimum and maximum count of threads/units to report:
+
+• OMP_NUM_THREADS sets the minimum number nproc will print.
+• OMP_THREAD_LIMIT sets the maximum number nproc will print.
+
+For example, on an 8-core machine:
+
+• OMP_THREAD_LIMIT=2 nproc → prints 2 (capped at the maximum).
+• nproc --all → still prints 8 (ignores OpenMP variables and quotas).
