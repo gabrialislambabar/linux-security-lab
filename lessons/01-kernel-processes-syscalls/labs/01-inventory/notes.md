@@ -71,6 +71,29 @@ core 0's clock speed at that exact moment.
 
 ---
 
+## Explain it back
+
+Write these in `notes.md` in your own words:
+
+1. Which two rows of the sheet are hardware values, and which two are kernel-reported?
+2. Why is `MemTotal` lower than the memory the firmware reports?
+3. Why does `cpu MHz` change between two identical commands but `CPU max MHz` does not?
+
+---
+
+## What breaks if I change this?
+
+Predict first, then check if you like — none of these change the system:
+
+- `nproc` reports the CPUs *available to your process*. What would `taskset -c 0 nproc`
+  report, and why does `nproc --all` disagree? (`taskset` is read-only here.)
+- If you booted a kernel with `mem=4G` on the kernel command line, which sheet rows would
+  change and which would not?
+- If you compared two machines with the same CPU but different kernels, which rows could
+  differ? Which could not?
+
+---
+
 ## Command reference
 
 ### 1. `uname`
