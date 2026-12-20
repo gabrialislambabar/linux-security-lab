@@ -121,6 +121,8 @@ Here, N is a placeholder for a number. (integer)
 "The result is guaranteed to be at least 1":
 If your system has 4 CPUs and you run nproc --ignore=2, it prints 2. If you run nproc --ignore=10 (or --ignore=4), it won't print 0 or a negative number—it stops at 1, because at least 1 processing unit is always required.
 
+---
+
 **available to the current process**
 
 Yes—current process means the nproc command itself (running inside your terminal/shell).
@@ -131,12 +133,16 @@ It can be less than the total CPUs on your machine if the process is restricted,
 • Run with taskset (CPU affinity) to pin it to specific cores.
 • Limited by OMP_THREAD_LIMIT.
 
+---
+
 **Online vs. Offline Processors**
 
 • Online processor: A CPU core that the Linux kernel is actively using and can schedule programs onto.
 • Offline processor: A CPU core that physically exists in your hardware, but has been disabled (for power saving, maintenance, or CPU hotplugging). The kernel will not run anything on it.
 
 nproc (by itself) counts only online processors available to your process. nproc --all counts all installed processors (including offline ones, and ignoring CPU quotas and OpenMP variables).
+
+---
 
 **OMP_NUM_THREADS and OMP_THREAD_LIMIT**
 
@@ -149,3 +155,27 @@ For example, on an 8-core machine:
 
 • OMP_THREAD_LIMIT=2 nproc → prints 2 (capped at the maximum).
 • nproc --all → still prints 8 (ignores OpenMP variables and quotas).
+
+## 4. Memtotal
+
+MemTotal is not a command. It is a label line inside /proc/meminfo file.
+
+##### /proc/meminfo
+
+/proc/meminfo is a virtual file generated live by the Linux kernel (it isn't a real file stored on your hard drive). It reports real-time statistics about your system's memory (RAM and swap).
+
+What's inside it?
+
+If you run cat /proc/meminfo or head /proc/meminfo, you'll see lines like:
+
+• MemTotal: Total usable RAM installed.
+• MemFree: Completely unused RAM.
+• MemAvailable: RAM available for starting new programs (includes MemFree plus cache/buffers the kernel can reclaim).
+• Buffers / Cached: RAM used by the kernel to cache disk data so the system runs faster.
+• SwapTotal / SwapFree: Total and unused swap space (disk space used as overflow when RAM fills up).
+
+Why is it useful?
+
+• Exact memory checks: Quickly see total RAM (grep MemTotal /proc/meminfo) or available RAM (grep MemAvailable /proc/meminfo).
+• Troubleshooting: Helps diagnose slowdowns, memory leaks, or Out-Of-Memory (OOM) crashes by showing where RAM is going (apps vs. kernel cache vs. swap).
+• Under-the-hood source: Commands like free, top, and htop actually read /proc/meminfo to display their numbers. Reading it directly is handy in scripts or minimal environments where those tools aren't installed.
