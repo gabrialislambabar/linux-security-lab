@@ -1,89 +1,110 @@
-
 # Inventory sheet — Lab 01
 
 Fill in every "your value" cell with the exact string the command printed.
 Do not round, reformat, or convert units.
 
-| # | What | Command | Your value |
-|---|---|---|---|
-| 1 | Kernel release | `uname -r` |7.3.6-17-omarchy |
-| 2 | Full kernel identification | `uname -a` | Linux gabrial 7.3.6-17-omarchy #1 SMP PREEMPT_DYNAMIC Wed, 09 Dec 2026 04:34:39 +0000 x86_64 GNU/Linux |
-| 3 | CPU model (from the hardware) | `lscpu`, line `Model name:` |   Model name:                Intel(R) Core(TM) i7-8650U CPU @ 1.90GHz |
-| 4 | Logical CPUs | `nproc` | 8 |
-| 5 | MemTotal (kernel-reported) | `grep MemTotal /proc/meminfo` | MemTotal:       16098200 kB |
-| 6 | Online memory (firmware view) | `lsmem --summary` | Memory block size: 128M, Total online memory: 15.9G ,Total offline memory: 0B, Memmap on memory parameter: no |
-| 7 | CPU max MHz (hardware/firmware) | `lscpu`, line `CPU max MHz:` | CPU max MHz:             4200.0000, CPU max MHz:             4200.0000 |
-| 8 | CPU current MHz (kernel-computed) | `grep -m1 'cpu MHz' /proc/cpuinfo` | cpu MHz		: 3430.761, cpu MHz		: 708.917, cpu MHz		: 800.030 |
+| #   | What                              | Command                            | Your value                                                                                                    |
+| --- | --------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| 1   | Kernel release                    | `uname -r`                         | 7.3.6-17-omarchy                                                                                              |
+| 2   | Full kernel identification        | `uname -a`                         | Linux gabrial 7.3.6-17-omarchy #1 SMP PREEMPT_DYNAMIC Wed, 09 Dec 2026 04:34:39 +0000 x86_64 GNU/Linux        |
+| 3   | CPU model (from the hardware)     | `lscpu`, line `Model name:`        | Model name: Intel(R) Core(TM) i7-8650U CPU @ 1.90GHz                                                          |
+| 4   | Logical CPUs                      | `nproc`                            | 8                                                                                                             |
+| 5   | MemTotal (kernel-reported)        | `grep MemTotal /proc/meminfo`      | MemTotal: 16098200 kB                                                                                         |
+| 6   | Online memory (firmware view)     | `lsmem --summary`                  | Memory block size: 128M, Total online memory: 15.9G ,Total offline memory: 0B, Memmap on memory parameter: no |
+| 7   | CPU max MHz (hardware/firmware)   | `lscpu`, line `CPU max MHz:`       | CPU max MHz: 4200.0000, CPU max MHz: 4200.0000                                                                |
+| 8   | CPU current MHz (kernel-computed) | `grep -m1 'cpu MHz' /proc/cpuinfo` | cpu MHz : 3430.761, cpu MHz : 708.917, cpu MHz : 800.030                                                      |
 
 Rows 7 and 8 are a pair: the same CPU frequency, one value from the hardware and one
 computed by the kernel. Put both numbers next to each other and write one sentence
 explaining why they are different.
 
-
 ---
 
 # Explanation on commands
+
 ## 1. uname command
 
 uname prints system information.
 
 ##### uname --help
 
- uname --help
+uname --help
 Usage: uname [OPTION]...
-Print certain system information.  With no OPTION, same as -s.
+Print certain system information. With no OPTION, same as -s.
 
-  -a, --all                print all information, in the following order,
-                             except omit -p and -i if unknown
-  -A, --all-labeled        print all information, one labeled field per line,
-                             except omit -p and -i if unknown
-  -s, --kernel-name        print the kernel name
-  -n, --nodename           print the network node hostname
-  -r, --kernel-release     print the kernel release
-  -v, --kernel-version     print the kernel version
-  -m, --machine            print the machine hardware name
-  -p, --processor          print the processor type (non-portable)
-  -i, --hardware-platform  print the hardware platform (non-portable)
-  -o, --operating-system   print the operating system
-      --help
-         display this help and exit
-      --version
-         output version information and exit
+-a, --all print all information, in the following order,
+except omit -p and -i if unknown
+-A, --all-labeled print all information, one labeled field per line,
+except omit -p and -i if unknown
+-s, --kernel-name print the kernel name
+-n, --nodename print the network node hostname
+-r, --kernel-release print the kernel release
+-v, --kernel-version print the kernel version
+-m, --machine print the machine hardware name
+-p, --processor print the processor type (non-portable)
+-i, --hardware-platform print the hardware platform (non-portable)
+-o, --operating-system print the operating system
+--help
+display this help and exit
+--version
+output version information and exit
 
-##### Why and when to use uname:
+##### Why and when to use uname
 
 It's used for quick inspect basic information - specifically kernel version, operating system and CPU architecture.
 
 ## 2. lscpu command
- lscpu --help
+
+lscpu --help
 
 Usage:
- lscpu [options]
+lscpu [options]
 
 Display information about the CPU architecture.
 
 Options:
- -a, --all               print both online and offline CPUs (default for -e)
- -b, --online            print online CPUs only (default for -p)
- -B, --bytes             print sizes in bytes rather than in human readable format
- -C, --caches[=<list>]   info about caches in extended readable format
- -c, --offline           print offline CPUs only
- -J, --json              use JSON for default or extended format
- -e, --extended[=<list>] print out an extended readable format
- -p, --parse[=<list>]    print out a parsable format
- -r, --raw               use raw output format (for -e, -p and -C)
- -s, --sysroot <dir>     use specified directory as system root
- -x, --hex               print hexadecimal masks rather than lists of CPUs
-     --annotate[=<when>] annotate columns with a tooltip (always|never|auto)
- -y, --physical          print physical instead of logical IDs
-     --hierarchic[=when] use subsections in summary (auto, never, always)
-     --output-all        print all available columns for -e, -p or -C
-     --arm-id[=<id>]     print the known ARM implementers and their names. If an id is given, print all the cores for that implementer.
-     --arm-model <id>    print the name of the given ARM implementer and model. Requires --arm-id=<id>.
+-a, --all print both online and offline CPUs (default for -e)
+-b, --online print online CPUs only (default for -p)
+-B, --bytes print sizes in bytes rather than in human readable format
+-C, --caches[=<list>] info about caches in extended readable format
+-c, --offline print offline CPUs only
+-J, --json use JSON for default or extended format
+-e, --extended[=<list>] print out an extended readable format
+-p, --parse[=<list>] print out a parsable format
+-r, --raw use raw output format (for -e, -p and -C)
+-s, --sysroot <dir> use specified directory as system root
+-x, --hex print hexadecimal masks rather than lists of CPUs
+--annotate[=<when>] annotate columns with a tooltip (always|never|auto)
+-y, --physical print physical instead of logical IDs
+--hierarchic[=when] use subsections in summary (auto, never, always)
+--output-all print all available columns for -e, -p or -C
+--arm-id[=<id>] print the known ARM implementers and their names. If an id is given, print all the cores for that implementer.
+--arm-model <id> print the name of the given ARM implementer and model. Requires --arm-id=<id>.
 
- -H, --list-columns      list the available columns
- -h, --help              display this help
- -V, --version           display version
+-H, --list-columns list the available columns
+-h, --help display this help
+-V, --version display version
 
 For more details see lscpu(1).
 
+## 3. Logical CPU's nproc
+
+nproc --help
+
+Usage: nproc [OPTION]...
+
+Print the number of processing units available to the current process,
+which may be less than the number of online processors.
+If the 'OMP_NUM_THREADS' or 'OMP_THREAD_LIMIT' environment variables are set,
+then they will determine the minimum and maximum returned value respectively.
+
+      --all
+         print the number of installed processors,
+         disregarding any OpenMP environment variables, or CPU quotas.
+      --ignore=N
+         if possible, exclude N processing units.
+         The result is guaranteed to be at least 1.
+      --help
+         display this help and exit
+      --version
+         output version information and exit
