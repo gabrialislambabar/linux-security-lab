@@ -101,7 +101,7 @@ the nproc --all doesn't seem to disagree with anything from what i can see after
 - If you booted a kernel with `mem=4G` on the kernel command line, which sheet rows would
   change and which would not?
 
-  mem=4G will imit the linux kernel to use about 4GiB ram and no more ram than that. So, we will have changes in  row 5, 7, 8 while other rows would not change.
+  mem=4G will imit the linux kernel to use about 4GiB ram and no more ram than that. So, we will have changes in  row 5, 6 while other rows would not change.
 - If you compared two machines with the same CPU but different kernels, which rows could
   differ? Which could not?
 
