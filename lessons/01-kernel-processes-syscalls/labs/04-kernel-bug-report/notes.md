@@ -1,22 +1,37 @@
+# Lab 04 — Kernel bug report notes
 
-Write your answers in `notes.md` before you open the template:
+## Predict
 
-1. Which single field, if missing, gets a report **deleted without a reply**?
-    ANS: I don't know it yet
-2. "Latest mainline" — is that an acceptable affected version? Why not?
-    ANS: I don't think so, because the word lateest machine means nothing much since i am using my device and i don't see any other machine in it oe connected to it that would mean to say latest machine,
-3. What is the difference between a normal bug and a security bug, in one sentence?
+### 1. Which single field, if missing, gets a report deleted without a reply?
+
+I don't know it yet.
+
+### 2. "Latest mainline" — is that an acceptable affected version? Why not?
+
+I don't think so, because the word "latest machine" means nothing much since I am using my
+device and I don't see any other machine in it or connected to it that would mean to say
+"latest machine".
+
+### 3. What is the difference between a normal bug and a security bug, in one sentence?
+
 A security bug shows vulnerability in performance or code.
-4. If you are not sure whether the issue is security-relevant, where do you send it?
-  ANS: to a linux master or post on linux community.
 
+### 4. If you are not sure whether the issue is security-relevant, where do you send it?
+
+To a Linux master or post on the Linux community.
+
+---
+
+## Run log
 
 ### 3. Read template
 
-The number 5, i can't guess it. But the number 9: I can guess it is wanting to know if a bug exist then why it exist and if it doesn't exist then why not.
+> The number 5, I can't guess it. But the number 9: I can guess it is wanting to know if a
+> bug exists, then why it exists; and if it doesn't exist, then why not.
 
+### Final report draft
 
-…/labs/04-kernel-bug-report main ? ✗ cat /tmp/linux-security-lab/01-04-kernel-bug-report/report.md
+```markdown
 # Kernel bug report — unshare -Ur id fails on 6.12.3
 
 Status: PRIVATE DRAFT — this file stays in /tmp and is never sent anywhere.
@@ -52,6 +67,7 @@ Not established from the available information. The scenario does not show that 
 
 ## 10. Who would I send this to?
 For this exercise, identify the affected subsystem maintainers and the kernel security team as the private-report recipients. A public message would omit private disclosure details and any exploit-enabling reproducer until disclosure is coordinated.
+```
 
-
-I compared it with the linux kernel security bug report. And it resembles them. I'm glad I worked on it.
+> I compared it with the Linux kernel security bug report. It resembles them. I'm glad I
+> worked on it.
