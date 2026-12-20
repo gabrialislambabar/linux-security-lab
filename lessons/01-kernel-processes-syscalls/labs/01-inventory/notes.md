@@ -18,6 +18,38 @@ Rows 7 and 8 are a pair: the same CPU frequency, one value from the hardware and
 computed by the kernel. Put both numbers next to each other and write one sentence
 explaining why they are different.
 
+Write your answers in `notes.md` before you run anything:
+
+1. Will `uname -r` and the `Model name` in `lscpu` change if you reboot? Which one changes
+   when you update the kernel package?
+
+   The uname -r will not change since it is the release version of kernel. Kernel won't change after shutdown. And model name won't change after reboot either. But the linux kernel updates after system update. So, when my omarchy linux goes on kernel packages update, the kernel release version will update.
+
+2. Is `MemTotal` in `/proc/meminfo` equal to the RAM you bought? If not, is it bigger or
+   smaller, and why?
+
+  MemTotal is the total usable RAM installed. so, in /proc/meminfo, it will be the same as the installed ram that i have. not bigger nor smaller.
+
+3. `lscpu` prints `CPU max MHz`, `/proc/cpuinfo` prints `cpu MHz`. Which one will be the same
+   after you run it twice, and which one will move?
+
+  lscpu command
+1 try CPU max MHz:             4200.0000
+2 try CPU max MHz:             4200.0000
+grep -m1 'cpu MHz' /proc/cpuinfo command
+1 try cpu MHz		: 3238.312
+2 try cpu MHz		: 3197.444
+
+The cpu MHz will not be the same. It will move. That happens because of dynamic CPU frequency scaling (power and performance management).
+
+Modern CPUs do not run at a single fixed speed all the time. Instead, the Linux kernel and your CPU hardware constantly adjust the clock speed (cpu MHz) every few milliseconds based on:
+
+• Workload: When the CPU is mostly idle, it lowers the speed to save battery/power and reduce heat. When a program needs work done, it boosts the speed up.
+• Temperature and power limits: Features like Intel Turbo Boost or AMD Precision Boost raise or lower the frequency depending on how hot the chip is and how many cores are active.
+
+So each time you run grep -m1 'cpu MHz' /proc/cpuinfo, you're seeing a live snapshot of core 0's clock speed at that exact moment.
+
+
 ---
 
 # Explanation on commands
