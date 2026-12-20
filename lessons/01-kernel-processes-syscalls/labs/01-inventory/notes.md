@@ -76,8 +76,13 @@ core 0's clock speed at that exact moment.
 Write these in `notes.md` in your own words:
 
 1. Which two rows of the sheet are hardware values, and which two are kernel-reported?
+
+Row 1 and Row 2, 5, 8 are kernel reported. While Row 3, 4, 6, 7 are hardware reported. 
 2. Why is `MemTotal` lower than the memory the firmware reports?
+    Because MemTotal is the kernel-reported total usable RAM installed. While the firmware reports the whole RAM whether be online or offline combined. And it is full memory whether it is available or not. So, firmware reports more memory than MemTotal.
 3. Why does `cpu MHz` change between two identical commands but `CPU max MHz` does not?
+
+cpu MHz changes because it is the actual recoreded clock time when the core processor has free space after workload or power limit, temperature. But CPU max MHz doesn't change because it is the maximum limit of the core processor.
 
 ---
 
