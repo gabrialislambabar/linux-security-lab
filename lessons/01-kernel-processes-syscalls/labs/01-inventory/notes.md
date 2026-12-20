@@ -179,3 +179,41 @@ Why is it useful?
 • Exact memory checks: Quickly see total RAM (grep MemTotal /proc/meminfo) or available RAM (grep MemAvailable /proc/meminfo).
 • Troubleshooting: Helps diagnose slowdowns, memory leaks, or Out-Of-Memory (OOM) crashes by showing where RAM is going (apps vs. kernel cache vs. swap).
 • Under-the-hood source: Commands like free, top, and htop actually read /proc/meminfo to display their numbers. Reading it directly is handy in scripts or minimal environments where those tools aren't installed.
+
+## 5. Online memory (firmware view)
+
+❯ lsmem --help
+
+Usage:
+ lsmem [options]
+
+List the ranges of available memory with their online status.
+
+Options:
+ -J, --json           use JSON output format
+ -P, --pairs          use key="value" output format
+ -a, --all            list each individual memory block
+ -b, --bytes          print SIZE in bytes rather than in human readable format
+ -n, --noheadings     don't print headings
+ -o, --output <list>  output columns
+     --output-all     output all columns
+ -r, --raw            use raw output format
+ -S, --split <list>   split ranges by specified columns
+ -s, --sysroot <dir>  use the specified directory as system root
+     --summary[=when] print summary information (never,always or only)
+
+ -h, --help           display this help
+ -V, --version        display version
+
+Available output columns:
+      RANGE  start and end address of the memory range
+       SIZE  size of the memory range
+      STATE  online status of the memory range
+  REMOVABLE  memory is removable
+      BLOCK  memory block number or blocks range
+       NODE  numa node of memory
+      ZONES  valid zones for the memory range
+ CONFIGURED  configuration status of the memory range
+ MEMMAP-ON-MEMORY  memmap-on-memory status of the memory range
+
+For more details see lsmem(1).
