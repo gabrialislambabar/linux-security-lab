@@ -217,3 +217,40 @@ Available output columns:
  MEMMAP-ON-MEMORY  memmap-on-memory status of the memory range
 
 For more details see lsmem(1).
+
+##### Further explanation
+
+1. What is Online Memory?
+
+Online memory is physical RAM that the Linux kernel is actively using and can hand out to programs right now.
+
+Its opposite is offline memory—RAM that physically exists (for example, in a server or a virtual machine) but is currently disabled by the kernel and not used until it is brought online.
+
+──────
+
+2. What is the Firmware View?
+
+The firmware view is how your system's firmware (BIOS/UEFI/ACPI) or hypervisor reports the physical memory layout to Linux—showing the actual physical address ranges and memory blocks installed in the machine.
+
+By comparison, /proc/meminfo or free -h shows the kernel's usage view (how much RAM is free, cached, or used by apps), not the physical block layout.
+
+──────
+
+3. Why do we need to know about them?
+
+• Memory hotplugging (VMs & servers): Adding or removing RAM while a system is running without rebooting. You need to see which blocks are online, offline, or REMOVABLE.
+• Hardware & NUMA troubleshooting: Checking whether all installed RAM is actually online and seeing which NUMA NODE or kernel ZONES each memory range belongs to.
+
+──────
+
+4. How lsmem shows them
+
+When you run lsmem, it reads the kernel's sysfs memory blocks and displays a table with columns such as:
+
+• RANGE: Start and end physical memory addresses
+• SIZE: Size of that memory range
+• STATE: online or offline
+• REMOVABLE: yes or no (whether that block can be taken offline)
+• BLOCK: The memory block number(s)
+
+At the bottom, lsmem also prints a summary of Total online memory and Total offline memory (you can use lsmem --all to list every individual block, or lsmem --summary=only to see just the totals)
