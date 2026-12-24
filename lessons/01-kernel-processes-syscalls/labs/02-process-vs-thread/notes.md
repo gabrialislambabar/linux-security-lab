@@ -4,10 +4,141 @@
 
 ### 1. A Python program starts four worker threads. How many rows will `ps -eLf` show for it — one, four, or five?
 
-If a Python program starts four worker threads, it should make a process ID for four
-different things. But if the threads originate from 1 program then maybe 1 row will be shown.
-I would say that if each single process within a process — if it is shown as PID — then it
-will show 4 of those threads and the program itself as well, making a total of 5.
+#### Searching for information to answer this question
+
+`ps` stands for process status. It displays information about currently running processes.
+
+And:
+
+- `-e`: display all process
+- `-L`: display threads (LWP -- lightweight process)
+- `-f`: full-format listing (more detailed information)
+
+We use `ps` command when we want to know what is happening inside our linux system.
+For example:
+
+- Which processes are currently running?
+- Which user owns a particular process?
+- What is the PID (Process ID) of a program?
+- Which process is consuming resources or behaving unexpectedly?
+- How many threads does a process have?
+- What command started a particular process?
+
+To show the answer, i ran the process again and i want to share this that
+
+```text
+…/labs/02-process-vs-thread main  ? ❯ ps -eLf | grep '[p]ython3 threads.py' | wc -l
+5
+```
+
+This above is m approach, and the bottom is the approach that i was asked to give or make
+with my commands in the lab, this is the step 4.
+
+```text
+…/labs/02-process-vs-thread main  ? ❯ ps -Lf -p "$P"
+UID          PID    PPID     LWP  C NLWP STIME TTY          TIME CMD
+gabrial  1893530    1121 1893530  0    5 18:38 pts/23   00:00:00 python3 threads.py
+gabrial  1893530    1121 1893532  0    5 18:38 pts/23   00:00:00 python3 threads.py
+gabrial  1893530    1121 1893533  0    5 18:38 pts/23   00:00:00 python3 threads.py
+gabrial  1893530    1121 1893534  0    5 18:38 pts/23   00:00:00 python3 threads.py
+gabrial  1893530    1121 1893535  0    5 18:38 pts/23   00:00:00 python3 threads.py
+```
+
+Both show that my approach to use grep to list the number of process is 5 and the lab step 4
+command also shows 5 processes, they all have same pid, And the NLWP shows that the number
+of them is 5.
+
+#### Study of commands
+
+##### Understanding the command
+
+```bash
+ps -eLf | grep '[p]ython3 threads.py' | wc -l
+```
+
+1. `ps -eLf` — Process information
+   - `ps`: Displays information about running processes.
+   - `-e`: Displays all processes.
+   - `-L`: Displays individual threads (Lightweight Processes).
+   - `-f`: Displays information in full-format listing.
+
+   Together, this gives us a detailed listing of all processes and their threads.
+
+2. `|` — Pipe operator
+
+   Connects the commands together.
+
+   - Takes the standard output (stdout) of the command on the left.
+   - Sends it to the standard input (stdin) of the command on the right.
+   - Allows multiple commands to form a processing pipeline.
+
+3. `grep '[p]ython3 threads.py'` — Filtering
+
+   `grep` searches the incoming text for lines matching the specified pattern.
+
+   - `python3`: Identifies the Python interpreter.
+   - `threads.py`: Identifies the Python script being executed.
+   - Together, they help identify the process associated with that particular script.
+
+   Why write `[p]ython3` instead of `python3`?
+
+   This is a useful shell trick.
+
+   If you write:
+
+   ```bash
+   grep 'python3 threads.py'
+   ```
+
+   The `grep` command itself contains the text `python3 threads.py` in its command-line
+   arguments. Consequently, it can match its own process entry.
+
+   By writing:
+
+   ```bash
+   grep '[p]ython3 threads.py'
+   ```
+
+   We use a regular expression character class. It matches the literal text `python3
+   threads.py`, but the pattern itself is written differently in the `grep` command's
+   arguments. This prevents `grep` from matching its own command line.
+
+4. `| wc -l` — Counting
+   - `wc`: Word Count utility.
+   - `-l`: Counts newline characters (effectively the number of lines in this output).
+
+   It receives the filtered output from `grep` and counts the matching lines.
+
+---
+
+Second command
+
+```bash
+ps -Lf -p "$P"
+```
+
+| Part | Meaning |
+|---|---|
+| `ps` | Displays process information. |
+| `-L` | Displays individual threads belonging to the selected process. |
+| `-f` | Displays full-format information. |
+| `-p` | Selects a process using its PID (Process ID). |
+| `"$P"` | Expands the shell variable `P` and passes its value as the PID. |
+
+How do they work together?
+
+Suppose:
+
+```bash
+P=1234
+ps -Lf -p "$P"
+```
+
+1. Bash expands `$P` into `1234`.
+2. `ps` receives the PID selection `-p 1234`.
+3. `ps` retrieves information about that particular process.
+4. `-L` makes it display the individual threads belonging to that process.
+5. `-f` provides additional process information.
 
 ### 2. How many PIDs will `ls /proc/<pid>/task` list?
 
@@ -48,7 +179,6 @@ mentioned in the rows too.
   `Thread.join()` and the daemon flag in the Python docs before answering.
 - If you removed the `time.sleep(300)` and the workers returned immediately, which of the
   commands above would still show five rows, and why?
-
 
 ---
 
