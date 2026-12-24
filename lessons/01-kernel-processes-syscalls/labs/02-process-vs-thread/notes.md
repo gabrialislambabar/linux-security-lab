@@ -142,9 +142,41 @@ ps -Lf -p "$P"
 
 ### 2. How many PIDs will `ls /proc/<pid>/task` list?
 
-It may list all the PIDs of the things that are running in `/proc`. Or maybe it may display
-PIDs of tasks. Since we have written `proc/<pid>/task` and nothing is written extra, I can't
-ignore the word `task`. I presume that it is to narrow down the PIDs that we want.
+#### Searching for information to answer the question
+
+Understanding ls /proc/<pid>/task
+ls /proc/<pid>/task
+
+Component	Meaning
+ls	Lists the contents of a directory.
+/proc	Virtual filesystem containing information about running processes and kernel/system information.
+<pid>	Placeholder for a numerical Process ID.
+/task	Directory containing information about the threads belonging to that process.
+Important: <pid> is not something you type literally. You replace it with an actual PID.
+
+For example:
+ls /proc/1234/task
+
+ - ls /proc/<pid>/task lists 5 entries: 1 main thread + 4 worker threads.
+  - The main thread's TID equals the process PID. There are no child processes in this list.
+
+  Fix these statements:
+
+  1. “The main thread was TID, and the other 4 were child threads” → say: the main thread has a TID equal to the process PID; the other four TIDs belong
+  to the four worker threads of the same process. “Child threads” is confusing — they are just worker threads, not child processes.
+  2. “We see that the TID have the same hash number as PID” → this is inaccurate. In ps -Lf -p "$P":
+    - the PID column is the same on all five rows,
+    - the LWP column is different on every row,
+    - only one LWP equals the PID (the main thread).
+    - There is no “hash” here; the hash appeared earlier in sha256sum /proc/$P/task/*/maps, not in the task list.
+  3. “A process can have a child process running in it with its own pid” → misleading. A parent process can spawn a separate child process; the child is
+  not “inside” the parent. It has its own PID, its own address space, and its PPID points to the parent. It appears at /proc/<childpid>, not inside
+  /proc/<parentpid>/task. Threads, unlike child processes, live inside the parent’s address space and share its PID.
+
+  A clean wording is:
+
+  │ ls /proc/<pid>/task lists 5 entries for the Python program: the main thread’s TID, which equals the process PID, and four worker-thread TIDs. In ps
+  -Lf -p "$P", all five rows share the same PID, while the five LWP values are different; the LWP equal to the PID is the main thread.
 
 ### 3. If two threads write into the same variable, do they see each other's writes? Do two separate processes?
 
