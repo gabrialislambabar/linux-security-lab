@@ -57,13 +57,8 @@ started pid 226442
 I ran `start.sh` again and stored the PID:
 
 ```text
-.../labs/02-process-vs-thread main ❯ bash /tmp/linux-security-lab/01-02-process-vs-thread/start.sh
-started pid 242205
-
-.../labs/02-process-vs-thread main ❯ P=$(cat /tmp/linux-security-lab/01-02-process-vs-thread/threads.pid)
-
-.../labs/02-process-vs-thread main ❯ echo "$P"
-242205
+…/labs/02-process-vs-thread main ? ❯  bash /tmp/linux-security-lab/01-02-process-vs-thread/start.sh
+started pid 1597431
 ```
 
 > Observation: I tried Omarchy's `btop` but couldn't see a change like the PIDs having
@@ -73,13 +68,13 @@ started pid 242205
 ### 4. Threads share one PID
 
 ```text
-.../labs/02-process-vs-thread main ❯ ps -Lf -p "$P"
+ps -Lf -p "$P"
 UID          PID    PPID     LWP  C NLWP STIME TTY          TIME CMD
-gabrial   154725    1116  154725  0    5 20:42 pts/4    00:00:00 python3 threads.py
-gabrial   154725    1116  154736  0    5 20:42 pts/4    00:00:00 python3 threads.py
-gabrial   154725    1116  154737  0    5 20:42 pts/4    00:00:00 python3 threads.py
-gabrial   154725    1116  154738  0    5 20:42 pts/4    00:00:00 python3 threads.py
-gabrial   154725    1116  154739  0    5 20:42 pts/4    00:00:00 python3 threads.py
+gabrial  1597431    1121 1597431  0    5 16:31 pts/23   00:00:00 python3 threads.py
+gabrial  1597431    1121 1597433  0    5 16:31 pts/23   00:00:00 python3 threads.py
+gabrial  1597431    1121 1597434  0    5 16:31 pts/23   00:00:00 python3 threads.py
+gabrial  1597431    1121 1597435  0    5 16:31 pts/23   00:00:00 python3 threads.py
+gabrial  1597431    1121 1597436  0    5 16:31 pts/23   00:00:00 python3 threads.py
 ```
 
 > Note: this captured output shows PID `154725` from an earlier copy — not `$P` `242205`.
@@ -88,9 +83,9 @@ gabrial   154725    1116  154739  0    5 20:42 pts/4    00:00:00 python3 threads
 ### 5. The cheap summary line
 
 ```text
-.../labs/02-process-vs-thread main ❯ ps -o pid,ppid,nlwp,comm -p "$P"
+…/labs/02-process-vs-thread main ? ❯ ps -o pid,ppid,nlwp,comm -p "$P"
     PID    PPID NLWP COMMAND
- 154725    1116    5 python3
+1597431    1121    5 python3
 ```
 
 ### 6. The tree view
@@ -98,73 +93,57 @@ gabrial   154725    1116  154739  0    5 20:42 pts/4    00:00:00 python3 threads
 First attempt — `pstree -p "$P"` produced no tree:
 
 ```text
-.../labs/02-process-vs-thread main ❯ pstree -p "$P"
-
-.../labs/02-process-vs-thread main ❯ echo "P=<$P>"
-P=<154725>
-```
-
-> This was unexpected: even though I ran `setup.sh` and started the program, `pstree` showed
-> nothing. Then I ran steps 2 and 3 again to start the thread process and get its PID, then
-> ran `pstree` again and the whole tree appeared:
-
-```text
-.../labs/02-process-vs-thread main ❯ bash /tmp/linux-security-lab/01-02-process-vs-thread/start.sh
-started pid 179098
-
-.../labs/02-process-vs-thread main ❯ P=$(cat /tmp/linux-security-lab/01-02-process-vs-thread/threads.pid)
-
-.../labs/02-process-vs-thread main ❯ pstree -p "$P"
-python3(179098)─┬─{python3}(179100)
-                ├─{python3}(179101)
-                ├─{python3}(179102)
-                └─{python3}(179103)
+…/labs/02-process-vs-thread main ? ❯ pstree -p "$P"
+python3(1597431)─┬─{python3}(1597433)
+                 ├─{python3}(1597434)
+                 ├─{python3}(1597435)
+                 └─{python3}(1597436)
 ```
 
 ### 7. The kernel's own list of tasks
 
 ```text
-.../labs/02-process-vs-thread main ❯ ls /proc/$P/task
+…/labs/02-process-vs-thread main ? ❯ ls /proc/$P/task
 Permissions Size User    Date Modified Name
-dr-xr-xr-x     - gabrial 16 Dec 21:14  179098
-dr-xr-xr-x     - gabrial 16 Dec 21:14  179100
-dr-xr-xr-x     - gabrial 16 Dec 21:14  179101
-dr-xr-xr-x     - gabrial 16 Dec 21:14  179102
-dr-xr-xr-x     - gabrial 16 Dec 21:14  179103
+dr-xr-xr-x     - gabrial 24 Dec 16:32   1597431
+dr-xr-xr-x     - gabrial 24 Dec 16:32   1597433
+dr-xr-xr-x     - gabrial 24 Dec 16:32   1597434
+dr-xr-xr-x     - gabrial 24 Dec 16:32   1597435
+dr-xr-xr-x     - gabrial 24 Dec 16:32   1597436
 ```
 
 ### 8. Same thread group, different task ids
 
 ```text
-.../labs/02-process-vs-thread main ❯ grep -H -E '^(Tgid|Pid):' /proc/$P/task/*/status
-/proc/179098/task/179098/status:Tgid:	179098
-/proc/179098/task/179098/status:Pid:	179098
-/proc/179098/task/179100/status:Tgid:	179098
-/proc/179098/task/179100/status:Pid:	179100
-/proc/179098/task/179101/status:Tgid:	179098
-/proc/179098/task/179101/status:Pid:	179101
-/proc/179098/task/179102/status:Tgid:	179098
-/proc/179098/task/179102/status:Pid:	179102
-/proc/179098/task/179103/status:Tgid:	179098
-/proc/179098/task/179103/status:Pid:	179103
+…/labs/02-process-vs-thread main ? ❯ grep -H -E '^(Tgid|Pid):' /proc/$P/task/*/status
+/proc/1597431/task/1597431/status:Tgid:	1597431
+/proc/1597431/task/1597431/status:Pid:	1597431
+/proc/1597431/task/1597433/status:Tgid:	1597431
+/proc/1597431/task/1597433/status:Pid:	1597433
+/proc/1597431/task/1597434/status:Tgid:	1597431
+/proc/1597431/task/1597434/status:Pid:	1597434
+/proc/1597431/task/1597435/status:Tgid:	1597431
+/proc/1597431/task/1597435/status:Pid:	1597435
+/proc/1597431/task/1597436/status:Tgid:	1597431
+/proc/1597431/task/1597436/status:Pid:	1597436
 ```
 
 ### 9. Threads share one address space
 
 ```text
-.../labs/02-process-vs-thread main ❯ sha256sum /proc/$P/task/*/maps
-c3d2f9b5450628452e4209a3654fe4b4fdd95ebd87b6e4cb706a8e6e80d212a4  /proc/179098/task/179098/maps
-c3d2f9b5450628452e4209a3654fe4b4fdd95ebd87b6e4cb706a8e6e80d212a4  /proc/179098/task/179100/maps
-c3d2f9b5450628452e4209a3654fe4b4fdd95ebd87b6e4cb706a8e6e80d212a4  /proc/179098/task/179101/maps
-c3d2f9b5450628452e4209a3654fe4b4fdd95ebd87b6e4cb706a8e6e80d212a4  /proc/179098/task/179102/maps
-c3d2f9b5450628452e4209a3654fe4b4fdd95ebd87b6e4cb706a8e6e80d212a4  /proc/179098/task/179103/maps
+…/labs/02-process-vs-thread main ? ❯ sha256sum /proc/$P/task/*/maps
+0c147dcbe5069e8f3204b5b1211de72edd940e949eb0596b71cf85c984a3ba78  /proc/1597431/task/1597431/maps
+0c147dcbe5069e8f3204b5b1211de72edd940e949eb0596b71cf85c984a3ba78  /proc/1597431/task/1597433/maps
+0c147dcbe5069e8f3204b5b1211de72edd940e949eb0596b71cf85c984a3ba78  /proc/1597431/task/1597434/maps
+0c147dcbe5069e8f3204b5b1211de72edd940e949eb0596b71cf85c984a3ba78  /proc/1597431/task/1597435/maps
+0c147dcbe5069e8f3204b5b1211de72edd940e949eb0596b71cf85c984a3ba78  /proc/1597431/task/1597436/maps
 ```
 
 ### 10. Stop it
 
 ```text
-.../labs/02-process-vs-thread main ❯ kill "$P"
+…/labs/02-process-vs-thread main ? ❯ kill "$P"
 
-.../labs/02-process-vs-thread main ❯ ps -p "$P"
+…/labs/02-process-vs-thread main ? ❯ ps -p "$P"
     PID TTY          TIME CMD
 ```
