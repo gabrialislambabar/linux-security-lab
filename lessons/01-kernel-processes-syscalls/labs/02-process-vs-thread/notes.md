@@ -31,6 +31,25 @@ A tree should draw out all the PIDs. `-p` is going to make it look pretty. And a
 will be written in rows. And for a multi-threaded process, the children are going to be
 mentioned in the rows too.
 
+## Explain it back
+
+1. `ps -eLf` prints five rows for one program. Which column is the process and which is the
+   thread? Why does the kernel need both numbers?
+2. What would a thread *not* be able to do if it were a process instead? (Name two things
+   threads share.)
+3. In one sentence: why does `kill` on the PID stop all five threads at once?
+
+## What breaks if I change this?
+
+- If `threads.py` used `os.fork()` four times instead of threads, how many rows would
+  `ps -eLf` show, and where would `pstree` put the children? Predict, then try it in
+  `/tmp` — nothing in the lab directory is needed.
+- If one thread crashed with an unhandled exception, would the process exit? Look at
+  `Thread.join()` and the daemon flag in the Python docs before answering.
+- If you removed the `time.sleep(300)` and the workers returned immediately, which of the
+  commands above would still show five rows, and why?
+
+
 ---
 
 ## Run log
