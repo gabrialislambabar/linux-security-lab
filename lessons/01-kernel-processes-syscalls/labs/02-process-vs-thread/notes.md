@@ -180,13 +180,54 @@ ls /proc/1234/task
 
 ### 3. If two threads write into the same variable, do they see each other's writes? Do two separate processes?
 
-They will do their own separate processes and I don't think they can see each other's writes.
-Now I don't understand the word itself — of "see each other's writes". But to look at each
-other's data, that would not be true because the PID command doesn't do that. And yes, they
-will most likely have 2 separate processes because that is how processes are assigned a PID.
-Each process has a different PID, but here we are not talking about separate PID but separate
-process. They should do separate processes. But since a single variable is used, the two
-processes belong to that same variable.
+Two threads in a shared process can see eachothers writes to shared variables by default. Two proceses cannot see eachother's writes by default unless they explicitly set up a shared memory bridge.
+
+
+#### 1. Why Threads See Each Other's Writes
+
+In Linux, every running program (a process) is given an "illusion" called a **virtual address space**—making the program believe it has its own large, private block of memory. Inside the Linux kernel, this entire address space (code, global variables, and heap) is tied together by a master blueprint called **`mm_struct`** (note: often confused with *mmap_struct*).
+
+When a process spawns multiple threads, Linux lets all of those threads share that exact same `mm_struct`. Because they look at the same blueprint, inspecting `/proc/PID/task/TID/maps` shows identical memory mappings and read/write permissions for every thread in the group. If Thread A updates a global variable, Thread B immediately sees the change.
+
+> **The Catch (Stacks & Race Conditions):** While threads share global and heap memory, each thread gets its own private **stack** for local function variables. Additionally, if two threads write to the same variable at the exact same time without protection—a technique called **locking** or **mutual exclusion** (like a mutex)—they can overwrite each other's work and corrupt the data.
+> 
+> 
+
+#### 2. Why Separate Processes Are Isolated
+
+Every separate process (with its own PID) is given its own completely isolated `mm_struct` and virtual address space. Even if Process A and Process B both try to read memory address `0x1000`, they are looking at completely different locations in physical RAM.
+
+This isolation is enforced automatically by a piece of CPU hardware called the **MMU (Memory Management Unit)**. On every memory access, the MMU translates a program's fake *virtual address* into a real *physical address* using page tables. It also checks read/write/execute permission bits in hardware, ensuring Process A can never accidentally or maliciously touch Process B's memory.
+
+#### 3. How Processes Intentionally Share Memory
+
+Because the MMU isolates processes by default, two separate processes must explicitly ask the operating system to poke a hole between them using Inter-Process Communication (IPC). The fastest way to do this is via **Shared Memory**, which uses two standard functions:
+
+* **`shm_open()`**: Creates or opens a named shared-memory object in the OS that both processes can reference (like a virtual file in RAM).
+* **`mmap()`**: Maps that shared object (or a physical memory region) directly into each process's own virtual address space. Once mapped, the MMU translates *different* virtual addresses in Process A and Process B to the *exact same* physical page of RAM.
+
+
+
+---
+
+##### Quick Glossary for Beginners
+
+* **MMU (Memory Management Unit):** The hardware chip inside your CPU that translates fake virtual addresses into real physical RAM locations and enforces security permissions.
+
+
+* **`mm_struct`:** The Linux kernel data structure that acts as a process's "memory blueprint," tying together all of its virtual memory areas. Threads share it; separate processes each have their own.
+
+
+* **`mmap()`:** A system call that maps a file, device, or shared memory region directly into a process's virtual address space.
+
+
+* **`shm_open()`:** A function used alongside `mmap()` to create a named chunk of shared RAM so two unrelated processes can find and share the same data.
+* **Locking / Mutual Exclusion:** A rule (like a lock or semaphore) ensuring only one thread or process can modify a shared variable at a time so data doesn't get corrupted.
+
+
+---
+---
+
 
 ### 4. What will `pstree -p <pid>` draw for a multi-threaded process: extra child processes, or something in braces?
 
@@ -328,3 +369,34 @@ dr-xr-xr-x     - gabrial 24 Dec 16:32   1597436
 …/labs/02-process-vs-thread main ? ❯ ps -p "$P"
     PID TTY          TIME CMD
 ```
+You said: “each thread will perform its own task or subtask but they should have the same process.” That is correct.
+
+  - Each thread has its own: TID/LWP, stack, program counter, registers, scheduling state — so it can execute its own part of the work
+  independently.
+  - Threads share: the process PID/Tgid, address space (code, heap, global variables), open files, and most process resources.
+  - That is why all five /proc/.../maps files have the same content.
+
+  Now Q3: two threads writing the same variable
+
+  Because threads share one address space:
+
+  - Two threads in the same process see each other's writes to the same shared variable. If thread A executes counter = 5, thread B can
+  observe counter == 5 — there is no copy between them.
+  - This is why concurrency bugs exist: if both write without a lock, one may overwrite the other, and updates may interleave. Seeing each
+   other's writes is what makes synchronization necessary.
+
+  Two separate processes:
+
+  - Each has its own address space, so a normal variable in process A is not visible in process B. Process B has its own copy.
+  - They can only share data through explicit mechanisms: shared memory (mmap with MAP_SHARED, SysV shm), files, pipes, sockets, or other
+  IPC.
+  - fork() creates a separate process with a copy-on-write address space: after fork, changes in the child do not appear in the parent's
+  variables.
+
+  So the short logically derived answer is:
+
+  │ Two threads in one process do see each other's writes because they share one address space; two separate processes do not (unless they
+   explicitly use shared memory/IPC).
+
+  This connects directly to your evidence: five identical /maps hashes = one shared address space = threads; different /maps = separate
+  address spaces = processes.
