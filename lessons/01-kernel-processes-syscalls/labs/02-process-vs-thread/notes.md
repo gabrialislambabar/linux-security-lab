@@ -320,11 +320,22 @@ The Linux kernel has to manage two different jobs at once—**sharing resources*
 ---
 ---
 
+
+
 ### 2. What would a thread *not* be able to do if it were a process instead? (Name two things threads share.)
-1. It cannot access shared memory by default with other processes.
-2. It cannot have write permissions with other processes by default
+
+If a thread were a separate process, the operating system would **isolate** it from the others. That means it would lose direct, automatic access to two core things that threads share:
+
+1. **The same memory address space (global variables and heap):** Separate processes each get their own private memory, so one process cannot directly read or write another process's variables. To exchange data, they have to use explicit **Inter-Process Communication (IPC)** tools—such as **sockets** (a communication pipe between processes), **named pipes**, or **shared memory**.
+
+
+2. **The same write permissions and open resources (like file descriptors):** Threads share the same process resources and permissions automatically, whereas separate processes are isolated by the OS. For example, if a separate process tries to write into another process's memory where it isn't allowed, the system blocks it and can even send a **segmentation violation (`SIGSEGV`)** signal for making illegal use of memory.
+
+---
+
 ### 3. In one sentence: why does `kill` on the PID stop all five threads at once?
-Kill on pid stops's all five threads at once because kill is a command that stops and erasesa process in the kernel. And since all threads originate from a process, they are all erased.
+
+Because `kill` sends a termination signal (by default `SIGTERM`, or `SIGKILL` with `-9` for a kernel-forced stop) to the **entire process identified by that PID**, terminating the whole process and—since all five threads live inside and share that single process—stopping every thread in it at once.
 
 ## What breaks if I change this?
 
