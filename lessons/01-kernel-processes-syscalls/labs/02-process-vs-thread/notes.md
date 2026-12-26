@@ -320,9 +320,11 @@ The Linux kernel has to manage two different jobs at once—**sharing resources*
 ---
 ---
 
-### 2. What would a thread *not* be able to do if it were a process instead? (Name two things
-   threads share.)
+### 2. What would a thread *not* be able to do if it were a process instead? (Name two things threads share.)
+1. It cannot access shared memory by default with other processes.
+2. It cannot have write permissions with other processes by default
 ### 3. In one sentence: why does `kill` on the PID stop all five threads at once?
+Kill on pid stops's all five threads at once because kill is a command that stops and erasesa process in the kernel. And since all threads originate from a process, they are all erased.
 
 ## What breaks if I change this?
 
