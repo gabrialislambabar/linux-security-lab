@@ -339,13 +339,128 @@ Because `kill` sends a termination signal (by default `SIGTERM`, or `SIGKILL` wi
 
 ## What breaks if I change this?
 
-- If `threads.py` used `os.fork()` four times instead of threads, how many rows would
-  `ps -eLf` show, and where would `pstree` put the children? Predict, then try it in
-  `/tmp` — nothing in the lab directory is needed.
-- If one thread crashed with an unhandled exception, would the process exit? Look at
-  `Thread.join()` and the daemon flag in the Python docs before answering.
-- If you removed the `time.sleep(300)` and the workers returned immediately, which of the
-  commands above would still show five rows, and why?
+### - If `threads.py` used `os.fork()` four times instead of threads, how many rows would`ps -eLf` show, and where would `pstree` put the children? Predict, then try it in`/tmp` — nothing in the lab directory is needed.
+
+
+I tried it and i can see that the ps -elf shows 5 rows. The ppid is the same. And each rows pid is the same as lwp
+Otherwise in multi thread process, the PID is same for all threads but here in child processes, the pid is different for each thread.
+
+And the pstree will show them as non curly braces.
+The complete practice is here 
+
+```
+cd /tmp/linux-security-lab/01-02-process-vs-thread
+    ./start-fork.sh
+started parent pid 866821
+all pids (parent first, then 4 children):
+866821
+866823
+866824
+866825
+866826
+
+…/linux-security-lab/01-02-process-vs-thread ❯ ps -Lf -p "$P"
+UID          PID    PPID     LWP  C NLWP STIME TTY          TIME CMD
+
+…/linux-security-lab/01-02-process-vs-thread ✗ P=$(cat /tmp/linux-security-lab/01-02-process-vs-thread                                                    
+    ./start-fork.sh)
+cat: /tmp/linux-security-lab/01-02-process-vs-thread: Is a directory
+
+…/linux-security-lab/01-02-process-vs-thread ❯ P=$(cat /tmp/linux-security-lab/01-02-process-vs-thread)
+cat: /tmp/linux-security-lab/01-02-process-vs-thread: Is a directory
+
+…/linux-security-lab/01-02-process-vs-thread ✗ P=$(cat /tmp/linux-security-lab/01-02-process-vs-thread/threads.pid)
+
+…/linux-security-lab/01-02-process-vs-thread ❯ ps -Lf -p "$P"
+UID          PID    PPID     LWP  C NLWP STIME TTY          TIME CMD
+
+…/linux-security-lab/01-02-process-vs-thread ✗ cat fork.pids                                                                                              
+872707
+872709
+872710
+872711
+872712
+
+…/linux-security-lab/01-02-process-vs-thread ❯ ps -eLf | grep '[f]ork.py'                                                                                 
+gabrial   866821    1089  866821  0    1 17:41 pts/26   00:00:00 python3 fork.py
+gabrial   866823  866821  866823  0    1 17:41 pts/26   00:00:00 python3 fork.py
+gabrial   866824  866821  866824  0    1 17:41 pts/26   00:00:00 python3 fork.py
+gabrial   866825  866821  866825  0    1 17:41 pts/26   00:00:00 python3 fork.py
+gabrial   866826  866821  866826  0    1 17:41 pts/26   00:00:00 python3 fork.py
+gabrial   872707    1089  872707  0    1 17:42 pts/26   00:00:00 python3 fork.py
+gabrial   872709  872707  872709  0    1 17:42 pts/26   00:00:00 python3 fork.py
+gabrial   872710  872707  872710  0    1 17:42 pts/26   00:00:00 python3 fork.py
+gabrial   872711  872707  872711  0    1 17:42 pts/26   00:00:00 python3 fork.py
+gabrial   872712  872707  872712  0    1 17:42 pts/26   00:00:00 python3 fork.py
+
+…/linux-security-lab/01-02-process-vs-thread ❯ ps -Lf -p "$FP"
+error: list of process IDs must follow -p
+
+Usage:
+ ps [options]
+
+ Try 'ps --help <simple|list|output|threads|misc|all>'
+  or 'ps --help <s|l|o|t|m|a>'
+ for additional help text.
+
+For more details see ps(1).
+
+…/linux-security-lab/01-02-process-vs-thread ✗ pstree -p  "$FP"                                                                                           
+No such user name:
+
+…/linux-security-lab/01-02-process-vs-thread ✗ FP=$(cat fork.pid)
+
+…/linux-security-lab/01-02-process-vs-thread ❯ pstree -p  "$FP"                                                                                           
+python3(872707)─┬─python3(872709)
+                ├─python3(872710)
+                ├─python3(872711)
+                └─python3(872712)
+
+…/linux-security-lab/01-02-process-vs-thread ❯ ps -Lf -p "$FP"                                                                                            
+UID          PID    PPID     LWP  C NLWP STIME TTY          TIME CMD
+gabrial   872707    1089  872707  0    1 17:42 pts/26   00:00:00 python3 fork.py
+
+…/linux-security-lab/01-02-process-vs-thread ❯ ps -eLf | grep '[f]ork.py'                                                                                 
+gabrial   866821    1089  866821  0    1 17:41 pts/26   00:00:00 python3 fork.py
+gabrial   866823  866821  866823  0    1 17:41 pts/26   00:00:00 python3 fork.py
+gabrial   866824  866821  866824  0    1 17:41 pts/26   00:00:00 python3 fork.py
+gabrial   866825  866821  866825  0    1 17:41 pts/26   00:00:00 python3 fork.py
+gabrial   866826  866821  866826  0    1 17:41 pts/26   00:00:00 python3 fork.py
+gabrial   872707    1089  872707  0    1 17:42 pts/26   00:00:00 python3 fork.py
+gabrial   872709  872707  872709  0    1 17:42 pts/26   00:00:00 python3 fork.py
+gabrial   872710  872707  872710  0    1 17:42 pts/26   00:00:00 python3 fork.py
+gabrial   872711  872707  872711  0    1 17:42 pts/26   00:00:00 python3 fork.py
+gabrial   872712  872707  872712  0    1 17:42 pts/26   00:00:00 python3 fork.py
+
+…/linux-security-lab/01-02-process-vs-thread ❯
+```
+
+
+
+### - If one thread crashed with an unhandled exception, would the process exit? Look at `Thread.join()` and the daemon flag in the Python docs before answering.
+
+ **No — the process does not exit.** In Python, an unhandled exception inside a worker thread only kills that one thread, prints its traceback to `stderr`, and leaves the main thread and all other threads running.
+
+* **`thread.join()`:** Returns immediately as soon as the crashed thread terminates (it does not wait for a timeout or re-raise the exception).
+* **`daemon=True`:** Makes no difference for worker crashes. It only controls what happens when the *main* thread finishes or crashes—killing any still-running daemon threads abruptly, while non-daemon threads keep the process alive.
+### - If you removed the `time.sleep(300)` and the workers returned immediately, which of the commands above would still show five rows, and why?
+**The short answer:** **None of them.** Once `time.sleep(300)` is removed, the script finishes and exits almost instantly—long before you can inspect it—so commands like `ps -eLf` and `pstree -p` will show zero rows (not five).
+
+#### Why Nothing Shows Up
+
+1. **Processes and threads only exist while running:** When a program finishes the task it was started for, it terminates immediately. The Linux kernel then reclaims the memory assigned to that process, stops scheduling it on the CPU, and removes it from the list of active processes.
+
+
+2. **`ps` and `pstree` are real-time snapshots, not history logs:** Commands like `ps` only capture a **momentary snapshot** of the active processes running on the system at the exact instant you run the command. They do not remember programs that have already finished.
+
+
+3. **Why `time.sleep(300)` was there in the first place:** A sleep call simply pauses execution for a set number of seconds. In the lab, `time.sleep(300)` was intentionally used to keep the main process and its four worker threads alive for 5 minutes—giving you enough time to capture the `PID` in `$P` and run `ps -eLf` and `pstree -p` while all five threads are still active.
+
+
+
+#### What Happens Without the Sleep
+
+Without `time.sleep(300)`, the Python script spawns the threads, the threads return immediately, and the entire process exits in a few milliseconds. By the time you run `ps -eLf` or `pstree -p "$P"`, that `PID` no longer exists in the kernel's active process table (or in `/proc`), so none of the commands will show the five rows.
 
 ---
 
