@@ -44,9 +44,9 @@ gabrial  1893530    1121 1893534  0    5 18:38 pts/23   00:00:00 python3 threads
 gabrial  1893530    1121 1893535  0    5 18:38 pts/23   00:00:00 python3 threads.py
 ```
 
-Both show that my approach to use grep to list the number of process is 5 and the lab step 4
-command also shows 5 processes, they all have same pid, And the NLWP shows that the number
-of them is 5.
+Both show that my approach to use grep to list the number of rows is 5 and the lab step 4
+command also shows 1 process with 5 threads (1 main thread and 4 worker threads), they all
+have same pid, And the NLWP shows that the number of threads is 5.
 
 #### Study of commands
 
@@ -159,24 +159,6 @@ ls /proc/1234/task
 
  - ls /proc/<pid>/task lists 5 entries: 1 main thread + 4 worker threads.
   - The main thread's TID equals the process PID. There are no child processes in this list.
-
-  Fix these statements:
-
-  1. “The main thread was TID, and the other 4 were child threads” → say: the main thread has a TID equal to the process PID; the other four TIDs belong
-  to the four worker threads of the same process. “Child threads” is confusing — they are just worker threads, not child processes.
-  2. “We see that the TID have the same hash number as PID” → this is inaccurate. In ps -Lf -p "$P":
-    - the PID column is the same on all five rows,
-    - the LWP column is different on every row,
-    - only one LWP equals the PID (the main thread).
-    - There is no “hash” here; the hash appeared earlier in sha256sum /proc/$P/task/*/maps, not in the task list.
-  3. “A process can have a child process running in it with its own pid” → misleading. A parent process can spawn a separate child process; the child is
-  not “inside” the parent. It has its own PID, its own address space, and its PPID points to the parent. It appears at /proc/<childpid>, not inside
-  /proc/<parentpid>/task. Threads, unlike child processes, live inside the parent’s address space and share its PID.
-
-  A clean wording is:
-
-  │ ls /proc/<pid>/task lists 5 entries for the Python program: the main thread’s TID, which equals the process PID, and four worker-thread TIDs. In ps
-  -Lf -p "$P", all five rows share the same PID, while the five LWP values are different; the LWP equal to the PID is the main thread.
 
 ### 3. If two threads write into the same variable, do they see each other's writes? Do two separate processes?
 
@@ -339,13 +321,15 @@ Because `kill` sends a termination signal (by default `SIGTERM`, or `SIGKILL` wi
 
 ## What breaks if I change this?
 
-### - If `threads.py` used `os.fork()` four times instead of threads, how many rows would`ps -eLf` show, and where would `pstree` put the children? Predict, then try it in`/tmp` — nothing in the lab directory is needed.
+### - If `threads.py` used `os.fork()` four times instead of threads, how many rows would `ps -eLf` show, and where would `pstree` put the children? Predict, then try it in `/tmp` — nothing in the lab directory is needed.
 
+I tried it and i can see that `ps -eLf` shows 5 rows. All four children share the same PPID,
+which is the parent's PID, while the parent has a different PPID (my shell/session). And each
+row's PID is the same as its LWP because each process has one thread (`NLWP = 1`).
+In the multi-thread process, the PID is the same for all threads, but here the PID is
+different for each child process.
 
-I tried it and i can see that the ps -elf shows 5 rows. The ppid is the same. And each rows pid is the same as lwp
-Otherwise in multi thread process, the PID is same for all threads but here in child processes, the pid is different for each thread.
-
-And the pstree will show them as non curly braces.
+And `pstree` will show them as non curly braces.
 The complete practice is here 
 
 ```
@@ -490,6 +474,11 @@ I ran `start.sh` again and stored the PID:
 ```text
 …/labs/02-process-vs-thread main ? ❯  bash /tmp/linux-security-lab/01-02-process-vs-thread/start.sh
 started pid 1597431
+
+…/labs/02-process-vs-thread main ? ❯ P=$(cat /tmp/linux-security-lab/01-02-process-vs-thread/threads.pid)
+
+…/labs/02-process-vs-thread main ? ❯ echo "$P"
+1597431
 ```
 
 > Observation: I tried Omarchy's `btop` but couldn't see a change like the PIDs having
@@ -508,9 +497,6 @@ gabrial  1597431    1121 1597435  0    5 16:31 pts/23   00:00:00 python3 threads
 gabrial  1597431    1121 1597436  0    5 16:31 pts/23   00:00:00 python3 threads.py
 ```
 
-> Note: this captured output shows PID `154725` from an earlier copy — not `$P` `242205`.
-> See the step 6 run below (`179098`) for output that matches the recorded `$P`.
-
 ### 5. The cheap summary line
 
 ```text
@@ -521,7 +507,7 @@ gabrial  1597431    1121 1597436  0    5 16:31 pts/23   00:00:00 python3 threads
 
 ### 6. The tree view
 
-First attempt — `pstree -p "$P"` produced no tree:
+The tree view with `pstree -p "$P"` shows the threads in braces:
 
 ```text
 …/labs/02-process-vs-thread main ? ❯ pstree -p "$P"
@@ -578,34 +564,3 @@ dr-xr-xr-x     - gabrial 24 Dec 16:32   1597436
 …/labs/02-process-vs-thread main ? ❯ ps -p "$P"
     PID TTY          TIME CMD
 ```
-You said: “each thread will perform its own task or subtask but they should have the same process.” That is correct.
-
-  - Each thread has its own: TID/LWP, stack, program counter, registers, scheduling state — so it can execute its own part of the work
-  independently.
-  - Threads share: the process PID/Tgid, address space (code, heap, global variables), open files, and most process resources.
-  - That is why all five /proc/.../maps files have the same content.
-
-  Now Q3: two threads writing the same variable
-
-  Because threads share one address space:
-
-  - Two threads in the same process see each other's writes to the same shared variable. If thread A executes counter = 5, thread B can
-  observe counter == 5 — there is no copy between them.
-  - This is why concurrency bugs exist: if both write without a lock, one may overwrite the other, and updates may interleave. Seeing each
-   other's writes is what makes synchronization necessary.
-
-  Two separate processes:
-
-  - Each has its own address space, so a normal variable in process A is not visible in process B. Process B has its own copy.
-  - They can only share data through explicit mechanisms: shared memory (mmap with MAP_SHARED, SysV shm), files, pipes, sockets, or other
-  IPC.
-  - fork() creates a separate process with a copy-on-write address space: after fork, changes in the child do not appear in the parent's
-  variables.
-
-  So the short logically derived answer is:
-
-  │ Two threads in one process do see each other's writes because they share one address space; two separate processes do not (unless they
-   explicitly use shared memory/IPC).
-
-  This connects directly to your evidence: five identical /maps hashes = one shared address space = threads; different /maps = separate
-  address spaces = processes.
