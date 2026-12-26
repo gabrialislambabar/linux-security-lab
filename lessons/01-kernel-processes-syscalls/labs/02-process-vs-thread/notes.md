@@ -231,9 +231,49 @@ Because the MMU isolates processes by default, two separate processes must expli
 
 ### 4. What will `pstree -p <pid>` draw for a multi-threaded process: extra child processes, or something in braces?
 
-A tree should draw out all the PIDs. `-p` is going to make it look pretty. And all the PIDs
-will be written in rows. And for a multi-threaded process, the children are going to be
-mentioned in the rows too.
+
+**The short answer:** It draws **names inside `{curly braces}`**—not extra child processes.
+
+```text
+…/labs/02-process-vs-thread main ? ❯ pstree -p "$P"
+python3(1597431)─┬─{python3}(1597433)
+                 ├─{python3}(1597434)
+                 ├─{python3}(1597435)
+                 └─{python3}(1597436)
+
+```
+
+#### What `pstree` Is and Why We Use It
+
+While commands like `ps` give you a detailed table of process attributes (such as `UID`, `PPID`, and `CMD`), **`pstree` displays running processes as a tree**. At a single glance, it helps you spot:
+
+* **Parent–child relationships:** Which process launched (forked) another process.
+
+
+* **Adopted processes (daemons/orphans):** When a parent stops or hands off a child, `pstree` makes it immediately obvious that `init` (PID 1) has taken over as its parent.
+
+
+* **Threads vs. processes:** It visually groups worker threads underneath their owning process inside `{curly braces}` so you can immediately tell what is a separate program instance and what is just a thread inside one program.
+
+#### Reading the Output: Child Processes vs. Threads
+
+Even though the ID numbers look identical in length (`1597431` vs. `1597433`), `pstree` uses **`{curly braces}`** to draw an important distinction between two very different concepts in Linux:
+
+* **Child Processes (no braces):** Created when an existing process clones itself using **`fork()`**. A child process is a separate, independent program instance with its own **Process ID (PID)** and its own isolated memory space. If `python3` had launched separate child processes, `pstree` would draw them as normal branches **without** curly braces.
+
+
+* **Threads (`{curly braces}`):** Lightweight workers that run *inside* a single existing process. Instead of creating separate programs with isolated memory, threads share the exact same memory address space (so they can directly read and write the same variables). Because `pstree` wraps each worker in **`{python3}`** with its own Thread ID (TID), it is telling you that `1597433`–`1597436` are **threads** living inside the single `python3` process (`1597431`), not extra child processes.
+
+
+
+#### Quick Takeaway
+
+Because the output shows `{python3}(1597433)` through `{python3}(1597436)` in **curly braces**, `pstree -p` is confirming that `python3(1597431)` is a **multi-threaded process** with four worker threads sharing its memory.
+
+
+---
+---
+---
 
 ## Explain it back
 
