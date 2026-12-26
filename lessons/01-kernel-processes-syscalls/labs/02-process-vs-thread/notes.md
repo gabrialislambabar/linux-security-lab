@@ -277,11 +277,52 @@ Because the output shows `{python3}(1597433)` through `{python3}(1597436)` in **
 
 ## Explain it back
 
-1. `ps -eLf` prints five rows for one program. Which column is the process and which is the
-   thread? Why does the kernel need both numbers?
-2. What would a thread *not* be able to do if it were a process instead? (Name two things
+### 1. `ps -eLf` prints five rows for one program. Which column is the process and which is the thread? Why does the kernel need both numbers?
+
+```text
+UID          PID    PPID     LWP  C NLWP STIME TTY          TIME CMD
+gabrial  1893530    1121 1893530  0    5 18:38 pts/23   00:00:00 python3 threads.py
+gabrial  1893530    1121 1893532  0    5 18:38 pts/23   00:00:00 python3 threads.py
+gabrial  1893530    1121 1893533  0    5 18:38 pts/23   00:00:00 python3 threads.py
+gabrial  1893530    1121 1893534  0    5 18:38 pts/23   00:00:00 python3 threads.py
+gabrial  1893530    1121 1893535  0    5 18:38 pts/23   00:00:00 python3 threads.py
+
+```
+
+ Which Column Is the Process vs. the Thread?
+
+* **`PID` (Process ID) = the Process:** Every row shows the exact same `PID` (`1893530`). In Linux, a `PID` uniquely identifies the running program instance as a whole. Because all five rows belong to the same `python3 threads.py` program, they share one `PID`.
+
+
+* **`LWP` (Light-Weight Process) = the Thread:** Each row has a unique `LWP` number, which is Linux's label for a thread's **Thread ID (TID)**. Notice that `NLWP` (*Number of Light-Weight Processes*) is `5`—telling you there are five total threads inside this single process:
+* **Row 1 (`LWP` = `1893530`):** Because the `LWP` matches the `PID`, this is the **main thread** that originally launched the program.
+* **Rows 2–5 (`LWP` = `1893532`–`1893535`):** Because these `LWP` numbers are different from the `PID`, they are the **worker threads** spawned inside that process.
+
+
+
+ Why Does the Kernel Need Both Numbers?
+
+The Linux kernel has to manage two different jobs at once—**sharing resources** and **scheduling CPU time**—so it uses each ID for a separate purpose:
+
+1. **`PID` (for Memory & Resource Sharing):** When a program starts, the kernel sets aside memory for the program's code and operating data. By grouping all five threads under one `PID`, the kernel knows they belong to the same process and share the same virtual address space (global variables, heap, and read/write permissions) as well as the same owner/permissions (`gabrial`).
+
+
+2. **`LWP` / `TID` (for Independent Scheduling):** Modern kernels run tasks by slicing CPU time into tiny intervals (multi-tasking). Even though threads share memory, each thread must run independently—with its own CPU registers, instruction pointer, and execution state saved on every context switch. The kernel uses the unique `LWP` number to track and schedule each individual thread onto a CPU core without mixing up where each one left off.
+
+
+
+ Quick Takeaway
+
+* **`PID`** tells the kernel: *"Which **group** (process) owns this memory and these permissions?"*
+* **`LWP`** tells the kernel: *"Which **individual worker** (thread) am I currently running on the CPU?"*
+
+---
+---
+---
+
+### 2. What would a thread *not* be able to do if it were a process instead? (Name two things
    threads share.)
-3. In one sentence: why does `kill` on the PID stop all five threads at once?
+### 3. In one sentence: why does `kill` on the PID stop all five threads at once?
 
 ## What breaks if I change this?
 
